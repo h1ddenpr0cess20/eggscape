@@ -10,8 +10,17 @@ import { THEME } from './theme.js';
  * fill and would look the same in the dark.
  */
 export function createScene(canvas) {
-  const renderer = createRenderer(canvas, { clearColor: THEME.void, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  /** Lite (the TV default; `?full` turns it off): a set lower height, no
+   *  multisampling, and the browser scales the picture up. */
+  const q = new URLSearchParams(location.search);
+  const tv = q.has('tv') || /FireTVApp|AFT/.test(navigator.userAgent);
+  const lite = q.has('lite') || (tv && !q.has('full'));
+  const liteHeight = Number(q.get('height')) || 640;
+  const renderer = createRenderer(canvas, { clearColor: THEME.void, antialias: !lite });
+  const pixelRatio = () => (lite
+    ? Math.min(devicePixelRatio, 2, liteHeight / Math.max(1, canvas.clientHeight || innerHeight))
+    : Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(pixelRatio());
 
   const scene = new Scene();
   scene.fog = { color: THEME.void, near: 26, far: 108 };
@@ -33,6 +42,7 @@ export function createScene(canvas) {
   function resize() {
     const w = canvas.clientWidth || innerWidth;
     const h = canvas.clientHeight || innerHeight;
+    renderer.setPixelRatio(pixelRatio());
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     /** A tall window needs a taller lens, or the course shrinks to a thread. */

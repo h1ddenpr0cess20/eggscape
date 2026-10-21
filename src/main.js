@@ -89,7 +89,7 @@ mute.addEventListener('click', (event) => {
 addEventListener('keydown', (event) => {
   /** A held key repeats, and a mute that flips thirty times a second is a
    *  mute nobody can aim. */
-  if (event.code === 'KeyM' && !event.repeat) setMuted(!sound.muted);
+  if ((event.code === 'KeyM' || event.key === 'm') && !event.repeat) setMuted(!sound.muted);
 });
 
 /**
@@ -99,7 +99,18 @@ addEventListener('keydown', (event) => {
  */
 let last = performance.now();
 
+/** Lite draws every other frame: a steady 30 beats a stuttering 60. */
+const query = new URLSearchParams(location.search);
+const lite = query.has('lite') || ((query.has('tv') || /FireTVApp|AFT/.test(navigator.userAgent)) && !query.has('full'));
+const interval = lite ? 1000 / (Number(query.get('fps')) || 30) : 0;
+let drawn = -1e9;
+
 function frame(now) {
+  if (now - drawn < interval - 5) {
+    requestAnimationFrame(frame);
+    return;
+  }
+  drawn = now;
   const dt = Math.min((now - last) / 1000, 0.25);
   last = now;
 

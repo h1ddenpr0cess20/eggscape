@@ -20,7 +20,12 @@ export function createSound() {
     if (!ctx) {
       const Ctor = globalThis.AudioContext ?? globalThis.webkitAudioContext;
       if (!Ctor) return null;
-      ctx = new Ctor();
+      /** On a TV (lite): a bigger buffer and half the sample rate, so a weak audio thread keeps up. */
+      const q = new URLSearchParams(location.search);
+      const lite = q.has('lite') || ((q.has('tv') || /FireTVApp|AFT/.test(navigator.userAgent)) && !q.has('full'));
+      try { ctx = new Ctor(lite ? { latencyHint: 'playback', sampleRate: 22050 } : undefined); } catch { ctx = new Ctor(); }
+      /** A starved audio thread can leave the context suspended or interrupted. */
+      setInterval(() => { if (ctx.state !== 'running' && !document.hidden) ctx.resume()?.catch(() => {}); }, 1000);
     }
     /** A resume that is refused is a run with no sound in it, not an
      *  unhandled rejection in everybody's console. */

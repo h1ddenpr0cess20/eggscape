@@ -12,6 +12,11 @@ const KEYS = {
 
 const SWIPE = 26;
 
+/** Keys from a TV remote can arrive without a `code`: fall back to the key. */
+const BY_KEY = { ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', Enter: 'Enter', ' ': 'Space' };
+const BY_KEYCODE = { 13: 'Enter', 32: 'Space', 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown' };
+const codeOf = (event) => event.code || BY_KEY[event.key] || BY_KEYCODE[event.keyCode] || '';
+
 /** The page's own controls. A press that lands on one is theirs, not the run's. */
 const CHROME = 'button, a, input, select, textarea, [data-chrome]';
 
@@ -52,12 +57,13 @@ export function createInput(target, { onConfirm = () => {} } = {}) {
 
   function onKeyDown(event) {
     if (event.repeat) return;
-    const action = KEYS[event.code];
+    const code = codeOf(event);
+    const action = KEYS[code];
     if (action) {
       event.preventDefault();
       press(action);
     }
-    if (event.code === 'Space' || event.code === 'Enter') onConfirm();
+    if (code === 'Space' || code === 'Enter') onConfirm();
   }
 
   function onPointerDown(event) {
