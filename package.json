@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:lan": "vite --host",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test \"test/**/*.test.js\"",
@@ -19,6 +20,6 @@
     "eslint": "^10.9.1",
     "globals": "^17.12.0",
     "jsdom": "^30.0.1",
-    "vite": "^8.2.2"
+    "vite": "^8.4.4"
   }
 }
